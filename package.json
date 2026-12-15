@@ -1,0 +1,11 @@
+{
+  "name": "trisolve",
+  "version": "1.0.0",
+  "description": "Search any DSA problem once and get direct links across LeetCode, GeeksforGeeks, and CodeChef.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": ["dsa", "leetcode", "geeksforgeeks", "codechef", "search"],
+  "license": "MIT"
+}
