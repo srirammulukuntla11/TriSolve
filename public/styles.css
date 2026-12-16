@@ -635,6 +635,38 @@ html[data-theme="light"] .chip:hover {
   color: var(--primary);
 }
 
+.popup-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--primary-soft);
+  border: 1px solid var(--primary-border);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  font-size: 0.85rem;
+  color: var(--text);
+}
+
+.popup-banner-content {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.popup-banner-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.popup-banner .clear-btn {
+  font-size: 1.15rem;
+  flex-shrink: 0;
+}
+
 /* 3-Column Results Grid */
 .results-grid {
   display: grid;

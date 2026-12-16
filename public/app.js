@@ -23,6 +23,10 @@ const controlsBar = document.getElementById('controlsBar');
 const statusText = document.getElementById('statusText');
 const difficultyFilter = document.getElementById('difficultyFilter');
 const openAllBtn = document.getElementById('openAllBtn');
+const popupBanner = document.getElementById('popupBanner');
+const popupBannerText = document.getElementById('popupBannerText');
+const popupBannerLinks = document.getElementById('popupBannerLinks');
+const dismissPopupBanner = document.getElementById('dismissPopupBanner');
 const resultsGrid = document.getElementById('resultsGrid');
 const toastEl = document.getElementById('toast');
 
@@ -154,6 +158,7 @@ function showLoading() {
   searchSection.classList.remove('is-hero');
   emptyFeatures.classList.add('hidden');
   controlsBar.classList.remove('hidden');
+  popupBanner.classList.add('hidden');
   resultsGrid.classList.remove('hidden');
   openAllBtn.classList.add('hidden');
   statusText.textContent = 'Searching LeetCode, GeeksforGeeks, and CodeChef...';
@@ -378,19 +383,48 @@ difficultyFilter.addEventListener('click', (e) => {
 openAllBtn.addEventListener('click', () => {
   if (!latestData) return;
   const { leetcode, gfg, codechef } = latestData.platforms;
-  const pickTop = (plat) => {
+  const pickTop = (label, plat) => {
     const filtered = (plat.results || []).filter(matchesFilter);
-    return filtered[0]?.url || plat.results?.[0]?.url || plat.fallbackUrl;
+    const url = filtered[0]?.url || plat.results?.[0]?.url || plat.fallbackUrl;
+    return url ? { label, url } : null;
   };
-  const urls = [pickTop(leetcode), pickTop(gfg), pickTop(codechef)].filter(Boolean);
-  let opened = 0;
-  for (const url of urls) {
-    const win = window.open(url, '_blank', 'noopener,noreferrer');
-    if (win) opened += 1;
+  const targets = [
+    pickTop('LeetCode', leetcode),
+    pickTop('GeeksforGeeks', gfg),
+    pickTop('CodeChef', codechef),
+  ].filter(Boolean);
+
+  const blocked = [];
+  for (const target of targets) {
+    const win = window.open(target.url, '_blank');
+    if (win) {
+      try { win.opener = null; } catch {}
+    } else {
+      blocked.push(target);
+    }
   }
-  if (opened < urls.length) {
-    showToast('Allow popups in your browser to open all 3 tabs at once.');
+
+  if (blocked.length > 0) {
+    popupBannerText.textContent =
+      `Browser blocked ${blocked.length} tab(s) (browsers allow only 1 tab per click by default). Allow pop-ups in your address bar to open all 3 at once, or open the remaining:`;
+    popupBannerLinks.innerHTML = '';
+    for (const item of blocked) {
+      const a = document.createElement('a');
+      a.className = 'solve-btn';
+      a.href = item.url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = `Open ${item.label} ↗`;
+      popupBannerLinks.appendChild(a);
+    }
+    popupBanner.classList.remove('hidden');
+  } else {
+    popupBanner.classList.add('hidden');
   }
+});
+
+dismissPopupBanner.addEventListener('click', () => {
+  popupBanner.classList.add('hidden');
 });
 
 document.addEventListener('keydown', (e) => {
